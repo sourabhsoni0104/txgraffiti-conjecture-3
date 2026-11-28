@@ -1,0 +1,15 @@
+VALID SET FOUND n=7 N=124 : 69 119 86 61 117 57 85
+n=7 N=123 (conjectured min 124): no valid set found; best collision count 1
+n=7 N=122 (conjectured min 124): no valid set found; best collision count 1
+n=7 N=120 (conjectured min 124): no valid set found; best collision count 1
+n=7 N=116 (conjectured min 124): no valid set found; best collision count 1
+n=7 N=112 (conjectured min 124): no valid set found; best collision count 1
+VALID SET FOUND n=8 N=248 : 216 224 8 92 136 59 70 152
+n=8 N=247 (conjectured min 248): no valid set found; best collision count 2
+n=8 N=244 (conjectured min 248): no valid set found; best collision count 1
+n=8 N=240 (conjectured min 248): no valid set found; best collision count 1
+n=8 N=232 (conjectured min 248): no valid set found; best collision count 2
+n=9 N=504 (conjectured min 504): no valid set found; best collision count 1
+n=9 N=503 (conjectured min 504): no valid set found; best collision count 6
+n=9 N=500 (conjectured min 504): no valid set found; best collision count 1
+n=9 N=496 (conjectured min 504): no valid set found; best collision count 1

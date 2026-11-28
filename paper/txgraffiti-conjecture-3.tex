@@ -1,0 +1,487 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A 50-vertex cubic counterexample to TxGraffiti Conjecture 3},
+  pdfsubject={Independent domination and maximal matchings in regular graphs},
+  pdfkeywords={independent domination, saturation number, maximal matching, cubic graph, counterexample, TxGraffiti}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\musat}{\mu^{*}}
+\newcommand{\ndef}{\operatorname{def}}
+\newcommand{\cl}[1]{C_{#1}}
+\newcommand{\lit}[1]{x_{#1}}
+\newcommand{\nlit}[1]{\overline{x}_{#1}}
+
+\title{A 50-vertex cubic counterexample to TxGraffiti Conjecture~3:\\[2pt]
+\large $i(G)\le \mu^{*}(G)$ fails for regular graphs}
+\author{}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+TxGraffiti Conjecture~3 asserts that every $r$-regular graph $G$ with $r\ge 1$ satisfies
+$i(G)\le\musat(G)$, where $i$ is the independent domination number and $\musat$ is the
+minimum size of a maximal matching. We give a connected cubic graph $G$ on $50$ vertices with
+\[
+  i(G)=\gamma(G)=16>15=\musat(G).
+\]
+The graph comes from a general construction. To every $3$-CNF formula $F$ in which each literal
+occurs exactly twice we attach a cubic graph $G_F$, and we prove $i(G_F)=k+\ndef(F)$, where $k$ is the
+number of variables and $\ndef(F)$ is an explicitly defined combinatorial ``deficit'' of $F$.
+Every such formula has $\musat(G_F)\le k$, so every formula with $\ndef(F)\ge 1$ gives a
+counterexample. We exhibit an unsatisfiable formula with $15$ variables and $20$ clauses and
+$\ndef(F)=1$. Its unsatisfiability has a $10$-leaf refutation, printed in full. The remaining
+finite check is computer-assisted and was confirmed by five independent programs.
+
+\smallskip\noindent\textbf{Status.} After this example was found, we learned that the
+conjecture had already been refuted in 2026 by a $50$-vertex cubic graph with the same
+parameters~\cite{Afrasyab,Gupta}. The present note is therefore an \emph{independent
+rediscovery}. Its contributions are the deficit formula (Lemma~\ref{lem:deficit}), the
+reformulation that makes the finite check transparent (Lemma~\ref{lem:W}), a rainbow-cycle
+criterion (Lemma~\ref{lem:rainbow}), and a self-contained, reproducible proof.
+\end{abstract}
+
+\section{The conjecture}
+
+All graphs are finite and simple. A set $I\subseteq V(G)$ is an \emph{independent dominating set}
+if no two vertices of $I$ are adjacent and every vertex outside $I$ has a neighbour in $I$.
+Equivalently, $I$ is a maximal independent set. The \emph{independent domination number}
+$i(G)$ is the minimum size of such a set, and $\gamma(G)\le i(G)$ is the domination number.
+The \emph{saturation number} $\musat(G)$ is the minimum size of a maximal matching. Equivalently,
+$\musat(G)=i(L(G))=\gamma_e(G)$, the edge domination number.
+
+\begin{conjecture}[TxGraffiti Conjecture~3 {\cite{DBP}}]\label{conj}
+If $G$ is an $r$-regular graph with $r\ge 1$, then $i(G)\le \musat(G)$.
+\end{conjecture}
+
+The conjecture was produced by the automated conjecturing program TxGraffiti and was listed
+as open since 2020 in~\cite{DBP}. It is trivial for $r\le 2$. It fails for non-regular graphs
+such as double stars, and it is a ``minimal'' analogue of the inequality $\alpha(G)\le\mu(G)$
+for regular graphs.
+
+\paragraph{Computational evidence.} Before the construction below, we checked
+Conjecture~\ref{conj} exhaustively on the regular-graph lists of Meringer~\cite{Meringer} and
+found no counterexample (Table~\ref{tab:evidence}). Randomized local search, about
+$3.5\times10^{7}$ graph evaluations of cubic graphs on $20$--$34$ vertices and $4$- to $6$-regular
+graphs on $13$--$20$ vertices, found nothing either. Equality $i=\musat$ was frequent.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+connected graphs checked & number & counterexamples\\
+\midrule
+cubic, $n=10,12,14,16,18$ (all) & $19+85+509+4060+41301$ & 0\\
+cubic, $n=20$ ($g\ge4$), $22$ ($g\ge5$), $24$ ($g\ge6$) & $97546+90938+7574$ & 0\\
+cubic, $n=26$ ($g\ge 7$), $30$ ($g\ge 8$) & $3+1$ & 0\\
+$4$-regular, $n=8$--$13$ (all) & $12668$ & 0\\
+$5$-regular, $n=10,12$ (all); $14,16$ ($g\ge4$) & $60+7848+7+388$ & 0\\
+$6$- and $7$-regular, small $n$ & $295$ & 0\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive checks of $i(G)\le\musat(G)$; $g$ denotes girth.}
+\label{tab:evidence}
+\end{table}
+
+\section{Graphs from balanced 3-CNF formulas}
+
+\begin{definition}
+A CNF formula $F$ on variables $x_1,\dots,x_k$ is \emph{balanced} if every clause consists
+of exactly three literals on three distinct variables, and every literal $x_v$ and
+$\overline{x}_v$ occurs in exactly two clauses. Counting literal occurrences gives $3m=4k$,
+where $m$ is the number of clauses.
+\end{definition}
+
+\begin{definition}
+For a balanced formula $F$, the graph $G_F$ has one vertex $c_j$ for each clause $C_j$ and one
+vertex for each of the $2k$ literals. Its edges are:
+\begin{itemize}
+\item $c_j\ell$ whenever the literal $\ell$ occurs in $C_j$;
+\item $x_v\overline{x}_v$ for every variable $v$.
+\end{itemize}
+\end{definition}
+
+A clause vertex has degree $3$. A literal vertex is adjacent to its two clauses and to its
+complement, so it also has degree $3$. Hence $G_F$ is a simple cubic graph on $m+2k=10k/3$
+vertices (Figure~\ref{fig:local}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0,
+  clause/.style={draw,rectangle,minimum size=6mm,inner sep=1pt,fill=gray!15},
+  literal/.style={draw,circle,minimum size=7mm,inner sep=0pt}]
+  \node[clause] (c) at (0,0) {$c_j$};
+  \foreach \i/\x/\a/\b in {1/-3/a/\bar a,2/0/b/\bar b,3/3/c/\bar c}{
+    \node[literal] (l\i) at (\x,-1.4) {$\a$};
+    \node[literal] (n\i) at (\x,-2.8) {$\b$};
+    \draw (c)--(l\i);
+    \draw[very thick] (l\i)--(n\i);
+    \draw[dashed] (l\i)--++(-0.9,0.6);
+    \draw[dashed] (n\i)--++(-0.7,-0.8);
+    \draw[dashed] (n\i)--++(0.7,-0.8);
+  }
+\end{tikzpicture}
+\caption{The neighbourhood of a clause vertex $c_j$ for the clause $C_j=(a\vee b\vee c)$.
+Thick edges are the matching $M=\{x_v\overline{x}_v\}$. Dashed edges go to the other clause
+containing $a$, $b$, $c$ and to the two clauses containing each complement.}
+\label{fig:local}
+\end{figure}
+
+\begin{lemma}\label{lem:mu}
+$M=\{x_v\overline{x}_v : 1\le v\le k\}$ is a maximal matching of $G_F$. Hence $\musat(G_F)\le k$.
+\end{lemma}
+
+\begin{proof}
+Every edge not in $M$ joins a clause vertex to a literal vertex, and every literal vertex is
+covered by $M$.
+\end{proof}
+
+\subsection{The deficit formula}
+
+\begin{definition}
+A \emph{partial assignment} $\rho$ gives each variable one of the values \emph{true},
+\emph{false} or \emph{free}. A free variable makes neither of its literals true. Let
+\begin{itemize}
+\item $u(\rho)$ be the number of clauses with no true literal (\emph{unsatisfied} clauses);
+\item $f(\rho)$ be the number of free variables.
+\end{itemize}
+$\rho$ is \emph{admissible} if each free variable $v$ has both $x_v$ and $\overline{x}_v$
+occurring in clauses unsatisfied by $\rho$. The \emph{deficit} of $F$ is
+\[
+  \ndef(F)=\min\{\,u(\rho)-f(\rho) : \rho \text{ admissible}\,\}.
+\]
+\end{definition}
+
+\begin{lemma}[deficit formula]\label{lem:deficit}
+For every balanced formula $F$ on $k$ variables, $i(G_F)=k+\ndef(F)$.
+\end{lemma}
+
+\begin{proof}
+Let $I$ be an independent dominating set.
+\begin{itemize}
+\item Since $x_v\overline{x}_v$ is an edge, $I$ contains at most one of $x_v,\overline{x}_v$.
+Read $I$ as a partial assignment $\rho$: $x_v\in I$ means $v$ is true, $\overline{x}_v\in I$
+means $v$ is false, and neither means $v$ is free.
+\item A clause vertex $c_j\notin I$ must have a neighbour in $I$, i.e.\ $C_j$ has a true literal.
+A clause vertex $c_j\in I$ has no neighbour in $I$, i.e.\ $C_j$ has no true literal. So
+$I\cap\{c_1,\dots,c_m\}$ is exactly the set of clauses unsatisfied by $\rho$.
+\item Let $\ell$ be a literal vertex not in $I$. If its complement is in $I$, then $\ell$ is
+dominated. Otherwise its variable is free, and $\ell$ is dominated exactly when some clause
+containing $\ell$ lies in $I$, i.e.\ is unsatisfied. Hence $\rho$ is admissible.
+\end{itemize}
+Thus $|I|=(k-f(\rho))+u(\rho)$. Conversely, for an admissible $\rho$, the literal vertices made true by $\rho$
+(one for each assigned variable), together with the clause vertices of the unsatisfied clauses,
+form an independent dominating set of size $k-f(\rho)+u(\rho)$, by the same three observations. Minimizing over $I$, equivalently over admissible $\rho$, gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor}
+If $\ndef(F)\ge 1$, then $i(G_F)\ge k+1>k\ge\musat(G_F)$, so $G_F$ is a cubic counterexample
+to Conjecture~\ref{conj}. A satisfying assignment has $u=f=0$, so $\ndef(F)\ge1$ forces $F$ to
+be unsatisfiable.
+\end{corollary}
+
+\subsection{Unsatisfied clause sets determine everything}
+
+For a set $W$ of clauses, let $S(W)$ be the set of variables $v$ such that $W$ contains a clause
+with $x_v$ and a clause with $\overline{x}_v$. Call $W$ \emph{completable} if there is a
+partial assignment that leaves every variable of $S(W)$ free, makes every literal occurring in
+$W$ on a variable outside $S(W)$ false, and satisfies every clause outside $W$.
+
+\begin{lemma}\label{lem:W}
+$\ndef(F)=\min\{\,|W|-|S(W)| : W \text{ completable}\,\}$.
+\end{lemma}
+
+\begin{proof}
+Let $\rho$ be admissible, with free set $S$ and unsatisfied clause set $W$.
+\begin{itemize}
+\item By admissibility, $S\subseteq S(W)$.
+\item If $v\in S(W)$ were assigned, one of $x_v,\overline{x}_v$ would be true, and the clause of
+$W$ containing it would be satisfied. Hence $S=S(W)$.
+\item Every literal in a clause of $W$ is false or free, and every clause outside $W$ is satisfied.
+\end{itemize}
+So $W$ is completable and $u(\rho)-f(\rho)=|W|-|S(W)|$. Conversely, let $W$ be completable, witnessed
+by $\rho$. Every clause of $W$ then contains only free or false literals, so it is unsatisfied. Every
+clause outside $W$ is satisfied. So the unsatisfied set of $\rho$ is exactly $W$, and $\rho$ is
+admissible because each variable of $S(W)$ occurs in both polarities in $W$.
+\end{proof}
+
+In particular, $\ndef(F)\ge 1$ holds if and only if
+\begin{enumerate}
+\item[(a)] $F$ is unsatisfiable ($W=\varnothing$ is not completable), and
+\item[(b)] no non-empty $W$ with $|S(W)|\ge|W|$ is completable.
+\end{enumerate}
+
+\subsection{A rainbow-cycle criterion}
+
+Let $\Psi(F)$ be the edge-coloured multigraph on the clauses that has, for each variable $v$, an
+edge of colour $v$ between every clause containing $x_v$ and every clause containing
+$\overline{x}_v$. A \emph{rainbow cycle} is a cycle, possibly of length $2$, whose edges have
+distinct colours.
+
+\begin{lemma}\label{lem:rainbow}
+If $F$ is unsatisfiable and $\Psi(F)$ has no rainbow cycle, then $\ndef(F)\ge 1$.
+\end{lemma}
+
+\begin{proof}
+Let $W$ be non-empty and completable with $|S(W)|\ge|W|$. For each $v\in S(W)$, choose an edge of
+colour $v$ with both ends in $W$. These $|S(W)|\ge|W|$ edges have distinct colours and lie on
+$|W|$ vertices, so they contain a cycle, which is rainbow. This is a contradiction, so (b) holds;
+(a) is the hypothesis.
+\end{proof}
+
+In $G_F$, a rainbow cycle corresponds to a cycle that alternates between clause vertices and
+matching edges. Lemma~\ref{lem:rainbow} explains the mechanism, but the formula below does contain
+rainbow cycles. For example, clauses $\cl1,\cl8,\cl7$ with colours $15,2,5$. Its condition (b) is
+therefore checked directly.
+
+\section{The counterexample}
+
+Unsatisfiable balanced formulas are rare: none occurred among $4\times10^{6}$ random balanced
+formulas with $6$ or $9$ variables. The following formula with $k=15$ and $m=20$ was found by
+simulated annealing that swaps literal occurrences between clauses so as to drive the number of
+satisfying assignments to $0$.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ll@{\qquad}ll@{\qquad}ll@{\qquad}ll}
+$\cl1$ & $\nlit{15}\vee\nlit5\vee\lit1$ &
+$\cl6$ & $\lit4\vee\lit{13}\vee\nlit{11}$ &
+$\cl{11}$ & $\nlit7\vee\lit1\vee\nlit3$ &
+$\cl{16}$ & $\nlit1\vee\lit{12}\vee\nlit5$\\
+$\cl2$ & $\nlit{10}\vee\lit8\vee\lit{15}$ &
+$\cl7$ & $\nlit{10}\vee\lit5\vee\nlit2$ &
+$\cl{12}$ & $\lit7\vee\nlit3\vee\nlit{14}$ &
+$\cl{17}$ & $\lit{10}\vee\lit8\vee\lit3$\\
+$\cl3$ & $\lit{13}\vee\lit{11}\vee\lit9$ &
+$\cl8$ & $\lit{15}\vee\lit2\vee\nlit8$ &
+$\cl{13}$ & $\nlit8\vee\nlit2\vee\lit3$ &
+$\cl{18}$ & $\lit5\vee\nlit{15}\vee\lit2$\\
+$\cl4$ & $\nlit6\vee\nlit4\vee\nlit{11}$ &
+$\cl9$ & $\nlit{13}\vee\lit{14}\vee\lit4$ &
+$\cl{14}$ & $\nlit{12}\vee\nlit1\vee\lit6$ &
+$\cl{19}$ & $\lit{12}\vee\lit{10}\vee\nlit7$\\
+$\cl5$ & $\lit{14}\vee\nlit4\vee\lit9$ &
+$\cl{10}$ & $\nlit{14}\vee\nlit{12}\vee\nlit{13}$ &
+$\cl{15}$ & $\nlit9\vee\lit7\vee\lit6$ &
+$\cl{20}$ & $\nlit6\vee\nlit9\vee\lit{11}$\\
+\end{tabular}
+\caption{The balanced formula $F$ (15 variables, 20 clauses).}
+\label{tab:F}
+\end{table}
+
+One checks directly from Table~\ref{tab:F} that every clause has three distinct variables and
+that each of the $30$ literals occurs exactly twice. Let $G=G_F$. It has $50$ vertices and $75$
+edges and is connected. Its edge list is in the accompanying repository.
+
+\begin{theorem}\label{thm:main}
+$G$ is a connected cubic graph with $\musat(G)=15$ and $i(G)=\gamma(G)=16$. In particular, $G$
+is a counterexample to Conjecture~\ref{conj}, and also to the weaker inequality
+$\gamma(G)\le\gamma_e(G)$.
+\end{theorem}
+
+\begin{proof}
+\emph{$\musat(G)=15$.} By Lemma~\ref{lem:mu}, $\musat(G)\le 15$. Conversely, in a cubic graph
+an edge is adjacent to at most $4$ other edges, so it dominates at most $5$ edges including itself.
+A maximal matching dominates all $75$ edges, so it has at least $75/5=15$ edges.
+
+\emph{$i(G)\le16$.} Set $x_1,x_2,x_3$ false, $x_4$ true and all other variables free. The satisfied
+clauses are $\cl6,\cl7,\cl9,\cl{11},\cl{12},\cl{13},\cl{14},\cl{16}$. Each of the $11$ free
+variables $x_5,\dots,x_{15}$ occurs in both polarities among the $12$ unsatisfied clauses, which
+can be checked in Table~\ref{tab:F}. So this assignment is admissible, with $u-f=12-11=1$. The
+corresponding independent dominating set is
+\[
+\{\overline{x}_1,\overline{x}_2,\overline{x}_3,x_4\}\cup
+\{c_1,c_2,c_3,c_4,c_5,c_8,c_{10},c_{15},c_{17},c_{18},c_{19},c_{20}\},
+\]
+of size $16$.
+
+\emph{$i(G)\ge16$.} By Lemmas~\ref{lem:deficit} and~\ref{lem:W}, it suffices to verify (a)
+and~(b) for $F$. Statement (a) is Proposition~\ref{prop:unsat} below, whose proof is a short
+case analysis. Statement (b) is Proposition~\ref{prop:b}, a finite check over the $2^{20}$ sets
+of clauses.
+
+\emph{$\gamma(G)=16$.} $\gamma(G)\le i(G)=16$. That $G$ has no dominating set with $15$ vertices
+was verified by two SAT solvers (Section~\ref{sec:verify}).
+\end{proof}
+
+\begin{proposition}\label{prop:unsat}
+$F$ is unsatisfiable.
+\end{proposition}
+
+\begin{proof}
+Table~\ref{tab:dpll} is a case analysis. In each of its $10$ cases, the decisions in the first
+column, followed by the listed unit propagations, falsify the clause in the last column. Each
+propagation step ``$\ell\,[\cl j]$'' means that all literals of $\cl j$ other than $\ell$ are
+already false, so $\ell$ is forced. The first column lists the decisions along the $10$ branches of a
+binary branching tree: split on $x_3$; if $x_3$ is true, split on $x_4$ and then on $x_6$
+(and on $x_7$ when $x_6$ is false) or on $x_{13}$; if $x_3$ is false, split on $x_2$ and then on
+$x_{11}$, or on $x_{15}$ (and on $x_{11}$ when $x_{15}$ is true). So the cases cover all
+assignments.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}X c}
+\toprule
+decisions & unit propagations & falsified\\
+\midrule
+$x_3,\ x_4,\ x_6$ & $\nlit{11}[\cl4]$ $\nlit9[\cl{20}]$ $\lit{13}[\cl3]$ $\lit{14}[\cl5]$ $\nlit{12}[\cl{10}]$ $\lit7[\cl{12}]$ $\lit{10}[\cl{19}]$ $\lit1[\cl{11}]$ $\nlit5[\cl{16}]$ $\nlit2[\cl7]$ $\nlit{15}[\cl{18}]$ $\lit8[\cl2]$ & $\cl8$\\
+$x_3,\ x_4,\ \nlit6,\ x_7$ & $\lit1[\cl{11}]$ $\nlit{12}[\cl{14}]$ $\nlit5[\cl{16}]$ $\lit{10}[\cl{19}]$ $\nlit2[\cl7]$ $\nlit{15}[\cl{18}]$ $\lit8[\cl2]$ & $\cl8$\\
+$x_3,\ x_4,\ \nlit6,\ \nlit7$ & $\nlit{14}[\cl{12}]$ $\nlit9[\cl{15}]$ & $\cl5$\\
+$x_3,\ \nlit4,\ x_{13}$ & $\lit{14}[\cl9]$ $\nlit{12}[\cl{10}]$ $\lit7[\cl{12}]$ $\lit{10}[\cl{19}]$ $\lit1[\cl{11}]$ $\nlit5[\cl{16}]$ $\nlit2[\cl7]$ $\nlit{15}[\cl{18}]$ $\lit8[\cl2]$ & $\cl8$\\
+$x_3,\ \nlit4,\ \nlit{13}$ & $\nlit{11}[\cl6]$ $\lit9[\cl3]$ $\nlit6[\cl{20}]$ $\lit7[\cl{15}]$ $\lit1[\cl{11}]$ $\nlit{12}[\cl{14}]$ $\nlit5[\cl{16}]$ $\lit{10}[\cl{19}]$ $\nlit2[\cl7]$ $\nlit{15}[\cl{18}]$ $\lit8[\cl2]$ & $\cl8$\\
+$\nlit3,\ x_2,\ x_{11}$ & $\nlit8[\cl{13}]$ $\lit{10}[\cl{17}]$ $\lit{15}[\cl2]$ $\lit5[\cl7]$ $\lit1[\cl1]$ $\lit{12}[\cl{16}]$ $\lit6[\cl{14}]$ $\nlit4[\cl4]$ $\lit{13}[\cl6]$ $\lit{14}[\cl9]$ & $\cl{10}$\\
+$\nlit3,\ x_2,\ \nlit{11}$ & $\nlit8[\cl{13}]$ $\lit{10}[\cl{17}]$ $\lit{15}[\cl2]$ $\lit5[\cl7]$ $\lit1[\cl1]$ $\lit{12}[\cl{16}]$ $\lit6[\cl{14}]$ $\nlit9[\cl{20}]$ $\lit{13}[\cl3]$ $\nlit{14}[\cl{10}]$ $\nlit4[\cl5]$ & $\cl9$\\
+$\nlit3,\ \nlit2,\ x_{15},\ x_{11}$ & $\lit5[\cl{18}]$ $\lit1[\cl1]$ $\lit{12}[\cl{16}]$ $\lit6[\cl{14}]$ $\nlit4[\cl4]$ $\lit{13}[\cl6]$ $\lit{14}[\cl9]$ & $\cl{10}$\\
+$\nlit3,\ \nlit2,\ x_{15},\ \nlit{11}$ & $\lit5[\cl{18}]$ $\lit1[\cl1]$ $\lit{12}[\cl{16}]$ $\lit6[\cl{14}]$ $\nlit9[\cl{20}]$ $\lit{13}[\cl3]$ $\nlit{14}[\cl{10}]$ $\nlit4[\cl5]$ & $\cl9$\\
+$\nlit3,\ \nlit2,\ \nlit{15}$ & $\nlit8[\cl8]$ $\lit{10}[\cl{17}]$ & $\cl2$\\
+\bottomrule
+\end{tabularx}
+\caption{A complete case analysis showing that $F$ is unsatisfiable. A decision $x_v$ means
+``$x_v$ true'' and $\overline{x}_v$ means ``$x_v$ false''.}
+\label{tab:dpll}
+\end{table}
+
+\begin{proposition}\label{prop:b}
+No non-empty set $W$ of clauses of $F$ with $|S(W)|\ge|W|$ is completable. Consequently
+$\ndef(F)=1$.
+\end{proposition}
+
+\begin{proof}[Proof (computer-assisted)]
+There are $161\,717$ non-empty sets $W$ with $|S(W)|\ge|W|$. Their sizes range from $3$ to $15$.
+For each one, the forced values (every literal of $W$ on a variable outside $S(W)$ is false)
+together with every assignment of the variables not occurring in $W$ leave some clause outside $W$
+unsatisfied. This exhaustive check is performed by \texttt{verify\_via\_clause\_sets.py}, which uses
+only the Python standard library and runs in about $2$ seconds. With (a) it gives
+$\ndef(F)\ge1$. The admissible assignment in the proof of Theorem~\ref{thm:main} has $u-f=1$, so
+$\ndef(F)=1$.
+\end{proof}
+
+\section{Verification}\label{sec:verify}
+
+Every computational statement above was confirmed by programs in the repository. They are
+mutually independent in method:
+\begin{enumerate}
+\item \texttt{verify\_pure\_python.py} (standard library, about $1$\,s). It checks that $G$ is
+simple, connected and cubic, that $M$ is maximal, and that the size-$16$ set is independent and
+dominating. Exhaustive branch-and-bound on $G$ then shows that no independent dominating set has
+$\le15$ vertices, and on $L(G)$ that no maximal matching has $\le14$ edges.
+\item \texttt{verify\_via\_formula.py} (standard library, about $80$\,s). It checks the format of
+$F$ and its unsatisfiability over all $2^{15}$ assignments. It computes $\ndef(F)=1$ directly from
+the definition by a pruned search over all $3^{15}$ partial assignments, and checks that the stored
+graph equals $G_F$.
+\item \texttt{verify\_via\_clause\_sets.py} (standard library, about $2$\,s). It runs the check of
+Proposition~\ref{prop:b} through Lemma~\ref{lem:W}.
+\item \texttt{verify\_with\_sat.py} (PySAT~\cite{pysat}; CaDiCaL and Glucose, sequential-counter
+cardinality encoding). Independent dominating set with $\le15$ vertices: UNSAT. With $\le16$:
+SAT, and the model is checked. Maximal matching with $\le14$ edges: UNSAT. Dominating set with
+$\le15$ vertices: UNSAT, so $\gamma(G)=16$.
+\item \texttt{code/eval.c}: an independent bitset branch-and-bound in C, giving $i(G)=16$ and
+$\musat(G)=15$.
+\end{enumerate}
+
+\section{Prior work and status}
+
+The inequality $i(G)\le\gamma_e(G)$ for regular graphs, and the weaker
+$\gamma(G)\le\gamma_e(G)$, had already been refuted before September 2026. Afrasyab~\cite{Afrasyab}
+proves $\gamma(G)=16>15=\gamma_e(G)$ for ``a previously public $50$-vertex cubic graph'' with
+$20$ clause-type and $30$ literal-type vertices. Gupta~\cite{Gupta} discusses the same graph and
+proves $\gamma\le\gamma_e$ for regular graphs of degree at least $7$ and for cubic graphs on at
+most $48$ vertices. So $50$ vertices is the minimum order of a cubic counterexample to the
+domination version. We did not have access to that graph and have not tested isomorphism. Our
+example and Lemmas~\ref{lem:deficit}--\ref{lem:rainbow} were obtained independently. The open-conjecture
+database we started from~\cite{FC} still listed Conjecture~\ref{conj} as open in November 2026.
+
+\section{Other conjectures examined}
+
+Table~\ref{tab:other} summarizes the other candidates investigated in the same project; the
+scripts are in \texttt{other-investigations/}. None of them was settled here.
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}X>{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+conjecture & what was done & status\\
+\midrule
+Catch-Up draws iff $N(N+1)/2$ even~\cite{catchup} &
+Exact solver reproducing all published values $N\le20$. New: $N=21,22$ first-player win;
+$N=23,24$ draw, with every first move drawing. &
+open\\
+Fonollosa's least valid modulus $2^n-2^{\lfloor\log_2 n\rfloor}$~\cite{Fonollosa} &
+Exhaustive confirmation for $n\le6$ (values $2,6,12,28,60$). For $n=7$, annealing finds a valid
+set mod $124$ and none mod $123,122,120,116$. &
+open\\
+Uniqueness of crystal components~\cite{crystal} &
+New characterization: an odd $n=ab$ is a crystal iff $(a+b)\mid(ab+1)$ and
+$\bigl(\frac{ab+1}{a+b}+1\bigr)\mid(a+b)$. No coincidences up to $10^{20}$ ($3\,003\,171$ crystals). &
+open\\
+WOWII Conjecture 372, $\gamma_t(T)\ge\tau(T)/(p(T)-1)$ for trees &
+Short proof for $p\ge3$ via $\nu\le|S|+c(S)-1\le\frac32\gamma_t-1$. &
+resolved by others in Oct 2026\\
+TxGraffiti Conjecture 2~\cite{DBP} & status check & refuted by others~\cite{Fischer}\\
+Positivity of a theta-function sum~\cite{theta} &
+Reduction to a double sum of signs and its character-sum structure. &
+asymptotics proved by others; positivity open in a huge range\\
+OEIS A245211, A245212 & Verified for $n\le10^{8}$. & open\\
+Remoteness-minimizing trees with given segment sequence have $\le2$ branch vertices~\cite{remote} &
+Exact transmission formula, and an exhaustive comparison over about $20\,000$ segment sequences.
+The optimum always has $\le2$ branch vertices, by a margin of at least $2$. &
+open (evidence: true)\\
+\bottomrule
+\end{tabularx}
+\caption{Other conjectures examined.}
+\label{tab:other}
+\end{table}
+
+\section*{Reproducing}
+\begin{verbatim}
+cd counterexample
+python3 verify_pure_python.py G50.json          # ~1 s, standard library only
+python3 verify_via_clause_sets.py formula15.txt # ~2 s, standard library only
+python3 verify_via_formula.py formula15.txt     # ~80 s, standard library only
+pip install python-sat && python3 verify_with_sat.py G50.json
+\end{verbatim}
+
+\section*{Note on method}
+This investigation was carried out with the help of an AI assistant, which was used for the
+literature search, the code, the computations and the drafting of this note.
+
+\begin{thebibliography}{99}
+\bibitem{DBP} R.~Davila, B.~Brimkov, R.~Pepper,
+  \emph{TxGraffiti conjectures}, arXiv:2507.17780 (2025).
+\bibitem{Afrasyab} K.~Afrasyab, arXiv:2609.10783 (September 2026).
+\bibitem{Gupta} C.~Gupta, arXiv:2608.22498 (August 2026).
+\bibitem{Fischer} M.~Fischer, arXiv:2607.23664 (July 2026).
+\bibitem{FC} \emph{Formal Conjectures} repository, \url{https://github.com/google-deepmind/formal-conjectures}
+  (snapshot of 27 November 2026).
+\bibitem{Meringer} M.~Meringer, Fast generation of regular graphs and construction of cages,
+  \emph{J.\ Graph Theory} 30 (1999) 137--146; data pages of connected regular graphs.
+\bibitem{pysat} A.~Ignatiev, A.~Morgado, J.~Marques-Silva, PySAT: a Python toolkit for
+  prototyping with SAT oracles, \emph{SAT 2018}, LNCS 10929, 428--437.
+\bibitem{catchup} A.~Isaksen, M.~Ismail, S.~J.~Brams, A.~Nealen, Catch-Up: a game in which the
+  lead alternates, \emph{Game \& Puzzle Design} 1 (2015).
+\bibitem{Fonollosa} J.~Fonollosa, arXiv:2607.08366 (July 2026).
+\bibitem{crystal} M.~Abrate, S.~Barbero, U.~Cerruti, N.~Murru, arXiv:1601.03081.
+\bibitem{theta} B.~C.~Berndt, S.~Bhat, J.~L.~Meyer, Z.~Xie, A.~Zaharescu, arXiv:2501.03234.
+\bibitem{remote} Allie, Du~Preez, Hefty, Mafunda, arXiv:2611.27685 (November 2026), Conjecture~4.4.
+\end{thebibliography}
+
+\end{document}

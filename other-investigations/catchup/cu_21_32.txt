@@ -1,0 +1,4 @@
+N=21 T= 231 (odd ) value(P1)=WIN first-moves=LLWLLLLLLLLLLLLLLLLLL nodes=125027714 time=4.3s
+N=22 T= 253 (odd ) value(P1)=WIN first-moves=LWLLLLLLLLLLLLLLLLLLLL nodes=151608889 time=7.0s
+N=23 T= 276 (even) value(P1)=DRAW first-moves=DDDDDDDDDDDDDDDDDDDDDDD nodes=197168693 time=13.2s
+N=24 T= 300 (even) value(P1)=DRAW first-moves=DDDDDDDDDDDDDDDDDDDDDDDD nodes=208329669 time=15.2s
